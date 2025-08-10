@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Tracking System - Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .prototype-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .screen {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .map-container {
+            background: #e8f4f8;
+            height: 300px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .employee-pin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        
+        .employee-list {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .employee-item {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .employee-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .status-present { background: #4CAF50; }
+        .status-absent { background: #f44336; }
+        .status-field { background: #FF9800; }
+        
+        .mobile-mockup {
+            max-width: 300px;
+            margin: 0 auto;
+            background: #333;
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mobile-screen {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 500px;
+        }
+        
+        .checkin-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: transform 0.2s ease;
+        }
+        
+        .checkin-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .location-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        
+        .route-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .route-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .route-item:last-child {
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .prototype-nav {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Employee Tracking System</h1>
+            <p>Interactive Prototype & System Architecture</p>
+        </div>
+        
+        <div class="prototype-nav">
+            <button class="nav-btn active" onclick="showScreen('dashboard')">Admin Dashboard</button>
+            <button class="nav-btn" onclick="showScreen('mobile')">Mobile App</button>
+            <button class="nav-btn" onclick="showScreen('field')">Field Tracking</button>
+            <button class="nav-btn" onclick="showScreen('settings')">Settings</button>
+            <button class="nav-btn" onclick="showScreen('architecture')">System Architecture</button>
+        </div>
+        
+        <!-- Admin Dashboard Screen -->
+        <div id="dashboard" class="screen active">
+            <h2>Admin Dashboard</h2>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-number">24</div>
+                    <div>Employees Present</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div>In Field</div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="margin-bottom: 15px;">Live Location Map</h3>
+                    <div class="map-container">
+                        <div style="color: #666; font-size: 18px;">🗺️ Interactive Map View</div>
+                        <div class="employee-pin" style="top: 30%; left: 40%;">J</div>
+                        <div class="employee-pin" style="top: 60%; left: 65%;">M</div>
+                        <div class="employee-pin" style="top: 45%; left: 25%;">S</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 15px;">Employee Status</h3>
+                    <div class="employee-list">
+                        <div class="employee-item">
+                            <div class="status-dot status-present"></div>
+                            <div>
+                                <strong>John Doe</strong><br>
+                                <small>Office - 8:30 AM</small>
+                            </div>
+                        </div>
+                        <div class="employee-item">
+                            <div class="status-dot status-field"></div>
+                            <div>
+                                <strong>Mary Smith</strong><br>
+                                <small>Field - Client Visit</small>
+                            </div>
+                        </div>
+                        <div class="employee-item">
+                            <div class="status-dot status-absent"></div>
+                            <div>
+                                <strong>Bob Johnson</strong><br>
+                                <small>Not Checked In</small>
+                            </div>
+                        </div>
+                        <div class="employee-item">
+                            <div class="status-dot status-present"></div>
+                            <div>
+                                <strong>Sarah Wilson</strong><br>
+                                <small>Office - 9:00 AM</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile App Screen -->
+        <div id="mobile" class="screen">
+            <h2>Employee Mobile App Interface</h2>
+            
+            <div class="mobile-mockup">
+                <div class="mobile-screen">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h3>Good Morning, John!</h3>
+                        <p style="color: #666;">Ready to start your day?</p>
+                    </div>
+                    
+                    <div class="location-info">
+                        <strong>📍 Current Location</strong><br>
+                        <small>Main Office Building<br>
+                        Lat: 40.7128, Lng: -74.0060</small>
+                    </div>
+                    
+                    <button class="checkin-btn" onclick="simulateCheckin()">
+                        ✓ CHECK IN
+                    </button>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                            <strong>Today's Status</strong><br>
+                            <div style="color: #4CAF50; margin-top: 5px;">
+                                ● Checked In at 8:30 AM
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>Quick Actions</h4>
+                        <button style="width: 100%; padding: 10px; margin: 5px 0; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px;">
+                            🚗 Start Field Work
+                        </button>
+                        <button style="width: 100%; padding: 10px; margin: 5px 0; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px;">
+                            📊 View My Attendance
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Field Tracking Screen -->
+        <div id="field" class="screen">
+            <h2>Field Worker Tracking</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <h3>Route Tracking</h3>
+                    <div class="route-display">
+                        <h4>Mary Smith - Today's Route</h4>
+                        <div class="route-item">
+                            <span>🏢 Office Start</span>
+                            <span>8:30 AM</span>
+                        </div>
+                        <div class="route-item">
+                            <span>📍 Client A</span>
+                            <span>9:45 AM - 10:30 AM</span>
+                        </div>
+                        <div class="route-item">
+                            <span>📍 Client B</span>
+                            <span>11:00 AM - 12:15 PM</span>
+                        </div>
+                        <div class="route-item">
+                            <span>🍽️ Lunch Break</span>
+                            <span>12:30 PM - 1:30 PM</span>
+                        </div>
+                        <div class="route-item">
+                            <span>📍 Current: Client C</span>
+                            <span>2:00 PM - Now</span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin-top: 15px;">
+                        <strong>📈 Today's Stats</strong><br>
+                        Distance Traveled: 45.2 km<br>
+                        Time in Field: 6h 30m<br>
+                        Client Visits: 3
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Field Map View</h3>
+                    <div class="map-container" style="height: 400px;">
+                        <div style="color: #666; text-align: center;">
+                            🗺️ Route Visualization<br>
+                            <small>Real-time GPS tracking with route history</small>
+                        </div>
+                        <div style="position: absolute; top: 20px; left: 20px; background: white; padding: 10px; border-radius: 5px; font-size: 12px;">
+                            <strong>Live Tracking: ON</strong><br>
+                            Last Update: 2 min ago
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>Field Controls</h4>
+                        <button class="btn-primary" style="margin: 5px;">📍 Mark Location</button>
+                        <button class="btn-primary" style="margin: 5px;">⏱️ Start Break</button>
+                        <button class="btn-primary" style="margin: 5px;">📝 Add Notes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Screen -->
+        <div id="settings" class="screen">
+            <h2>System Configuration</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <h3>Office Location Settings</h3>
+                    <div class="form-group">
+                        <label>Office Name</label>
+                        <input type="text" value="Main Office" />
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" value="123 Business St, City, State" />
+                    </div>
+                    <div class="form-group">
+                        <label>Geofence Radius (meters)</label>
+                        <input type="number" value="50" />
+                    </div>
+                    <button class="btn-primary">Save Location</button>
+                </div>
+                
+                <div>
+                    <h3>Work Schedule</h3>
+                    <div class="form-group">
+                        <label>Working Days</label>
+                        <select>
+                            <option>Monday - Friday</option>
+                            <option>Monday - Saturday</option>
+                            <option>Custom Schedule</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Work Start Time</label>
+                        <input type="time" value="08:00" />
+                    </div>
+                    <div class="form-group">
+                        <label>Work End Time</label>
+                        <input type="time" value="17:00" />
+                    </div>
+                    <button class="btn-primary">Update Schedule</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Employee Management</h3>
+                <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4>Registered Employees</h4>
+                        <button class="btn-primary">+ Add Employee</button>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; text-align: left;">Name</th>
+                            <th style="padding: 10px; text-align: left;">Role</th>
+                            <th style="padding: 10px; text-align: left;">Type</th>
+                            <th style="padding: 10px; text-align: left;">Actions</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">John Doe</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">Manager</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">Office</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">
+                                <button style="background: #667eea; color: white; border: none; padding: 5px 10px; border-radius: 3px; margin-right: 5px;">Edit</button>
+                                <button style="background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 3px;">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">Mary Smith</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">Sales Rep</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">Field</td>
+                            <td style="padding: 10px; border-bottom: 1px solid #eee;">
+                                <button style="background: #667eea; color: white; border: none; padding: 5px 10px; border-radius: 3px; margin-right: 5px;">Edit</button>
+                                <button style="background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 3px;">Delete</button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Architecture Screen -->
+        <div id="architecture" class="screen">
+            <h2>System Architecture & Technical Specifications</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                    <h3>🏗️ Reflex Architecture</h3>
+                    <div style="margin: 15px 0;">
+                        <strong>Frontend (Web Dashboard):</strong><br>
+                        • Real-time employee status display<br>
+                        • Interactive maps with live locations<br>
+                        • Settings and configuration panels<br>
+                        • Reports and analytics
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <strong>Backend (API + Logic):</strong><br>
+                        • Employee authentication<br>
+                        • Location validation & geofencing<br>
+                        • Real-time WebSocket connections<br>
+                        • Database operations
+                    </div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                    <h3>📱 Mobile App</h3>
+                    <div style="margin: 15px 0;">
+                        <strong>React Native/Flutter:</strong><br>
+                        • GPS location tracking<br>
+                        • Check-in/Check-out interface<br>
+                        • Background location services<br>
+                        • Offline capability
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <strong>API Communication:</strong><br>
+                        • REST endpoints to Reflex backend<br>
+                        • Real-time location updates<br>
+                        • Authentication tokens<br>
+                        • Data synchronization
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <h3>🔧 Technical Stack</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div>
+                        <h4>Backend Framework</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Reflex (Python)</li>
+                            <li>FastAPI integration</li>
+                            <li>SQLAlchemy ORM</li>
+                            <li>WebSocket support</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Database</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>PostgreSQL</li>
+                            <li>PostGIS extension</li>
+                            <li>Location indexing</li>
+                            <li>Time-series data</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Mobile Technology</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>React Native/Flutter</li>
+                            <li>GPS services</li>
+                            <li>Background tasks</li>
+                            <li>Push notifications</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Infrastructure</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>Cloud hosting (AWS/GCP)</li>
+                            <li>Redis for caching</li>
+                            <li>Load balancing</li>
+                            <li>SSL/HTTPS security</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; background: #e8f5e8; padding: 20px; border-radius: 15px;">
+                <h3>🚀 Development Phases</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div style="background: white; padding: 15px; border-radius: 10px;">
+                        <strong>Phase 1 (Weeks 1-4)</strong><br>
+                        • Learn Reflex fundamentals<br>
+                        • Basic employee CRUD<br>
+                        • Simple location display
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 10px;">
+                        <strong>Phase 2 (Weeks 5-8)</strong><br>
+                        • Mobile app development<br>
+                        • GPS integration<br>
+                        • Real-time updates
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 10px;">
+                        <strong>Phase 3 (Weeks 9-12)</strong><br>
+                        • Field worker features<br>
+                        • Advanced analytics<br>
+                        • Testing & deployment
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            
+            // Update navigation
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function simulateCheckin() {
+            const btn = event.target;
+            btn.innerHTML = '✓ CHECKED IN';
+            btn.style.background = '#4CAF50';
+            setTimeout(() => {
+                btn.innerHTML = '↩️ CHECK OUT';
+                btn.style.background = 'linear-gradient(135deg, #f44336, #d32f2f)';
+            }, 2000);
+        }
+        
+        // Add some interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate real-time updates
+            setInterval(() => {
+                const pins = document.querySelectorAll('.employee-pin');
+                pins.forEach(pin => {
+                    const randomX = Math.random() * 80 + 10;
+                    const randomY = Math.random() * 60 + 20;
+                    pin.style.left = randomX + '%';
+                    pin.style.top = randomY + '%';
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
